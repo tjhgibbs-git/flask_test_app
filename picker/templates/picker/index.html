@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Picker - Find Your Perfect Movie</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .round-info {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .movies-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .movie-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .movie-info {
+            padding: 20px;
+        }
+
+        .movie-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .movie-meta {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .movie-genres {
+            margin-bottom: 10px;
+        }
+
+        .genre-tag {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .movie-overview {
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .rating {
+            color: #f39c12;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .controls {
+            text-align: center;
+        }
+
+        .btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 1.5em;
+            padding: 20px 60px;
+        }
+
+        .start-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .start-screen h2 {
+            color: white;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .start-screen ul {
+            color: white;
+            font-size: 1.1em;
+            list-style: none;
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .start-screen li {
+            margin-bottom: 15px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .start-screen li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .recommendations-screen {
+            display: none;
+        }
+
+        .recommendation-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: flex;
+            gap: 30px;
+        }
+
+        .recommendation-poster {
+            width: 200px;
+            border-radius: 10px;
+        }
+
+        .recommendation-info {
+            flex: 1;
+        }
+
+        .recommendation-title {
+            font-size: 2em;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .recommendation-meta {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .recommendation-overview {
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .cast-info {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        @media (max-width: 768px) {
+            .movies-container {
+                grid-template-columns: 1fr;
+            }
+
+            .recommendation-card {
+                flex-direction: column;
+            }
+
+            .recommendation-poster {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Movie Picker</h1>
+            <p>Discover your perfect movie through binary choices</p>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="start-screen">
+            <h2>How it works:</h2>
+            <ul>
+                <li>We'll show you two movies at a time</li>
+                <li>Pick the one that appeals more to you (or neither)</li>
+                <li>After 10 rounds, we'll recommend movies you'll love</li>
+                <li>No sign-up required - start discovering now!</li>
+            </ul>
+            <button class="btn btn-start" onclick="startSession()">Start Picking</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="game-screen">
+            <div class="round-info">
+                Round <span id="roundNumber">0</span> of 10
+            </div>
+
+            <div class="movies-container">
+                <div class="movie-card" onclick="selectMovie('a')">
+                    <img id="posterA" class="movie-poster" src="" alt="Movie Poster">
+                    <div class="movie-info">
+                        <div class="movie-title" id="titleA"></div>
+                        <div class="movie-meta">
+                            <span id="yearA"></span>
+                            <span class="rating">★ <span id="ratingA"></span></span>
+                        </div>
+                        <div class="movie-genres" id="genresA"></div>
+                        <div class="movie-overview" id="overviewA"></div>
+                    </div>
+                </div>
+
+                <div class="movie-card" onclick="selectMovie('b')">
+                    <img id="posterB" class="movie-poster" src="" alt="Movie Poster">
+                    <div class="movie-info">
+                        <div class="movie-title" id="titleB"></div>
+                        <div class="movie-meta">
+                            <span id="yearB"></span>
+                            <span class="rating">★ <span id="ratingB"></span></span>
+                        </div>
+                        <div class="movie-genres" id="genresB"></div>
+                        <div class="movie-overview" id="overviewB"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" onclick="selectMovie('neither')">Neither Appeals to Me</button>
+            </div>
+        </div>
+
+        <!-- Recommendations Screen -->
+        <div id="recommendationsScreen" class="recommendations-screen">
+            <div class="header">
+                <h2 style="color: white;">Your Personalized Recommendations</h2>
+            </div>
+            <div id="recommendationsList"></div>
+            <div class="controls">
+                <button class="btn btn-start" onclick="location.reload()">Start Over</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sessionId = null;
+        let currentMovieA = null;
+        let currentMovieB = null;
+
+        async function startSession() {
+            try {
+                const response = await fetch('/start/');
+                const data = await response.json();
+
+                sessionId = data.session_id;
+                currentMovieA = data.movie_a;
+                currentMovieB = data.movie_b;
+
+                document.getElementById('startScreen').style.display = 'none';
+                document.getElementById('gameScreen').style.display = 'block';
+
+                displayMovies(data.movie_a, data.movie_b, data.round_number + 1);
+            } catch (error) {
+                console.error('Error starting session:', error);
+                alert('Failed to start session. Please try again.');
+            }
+        }
+
+        function displayMovies(movieA, movieB, roundNumber) {
+            document.getElementById('roundNumber').textContent = roundNumber;
+
+            // Movie A
+            document.getElementById('titleA').textContent = movieA.title;
+            document.getElementById('yearA').textContent = movieA.year;
+            document.getElementById('ratingA').textContent = movieA.rating.toFixed(1);
+            document.getElementById('overviewA').textContent = movieA.overview || 'No overview available.';
+            document.getElementById('posterA').src = movieA.poster_url || 'https://via.placeholder.com/500x750?text=No+Poster';
+
+            const genresA = document.getElementById('genresA');
+            genresA.innerHTML = '';
+            movieA.genres.forEach(genre => {
+                const tag = document.createElement('span');
+                tag.className = 'genre-tag';
+                tag.textContent = genre;
+                genresA.appendChild(tag);
+            });
+
+            // Movie B
+            document.getElementById('titleB').textContent = movieB.title;
+            document.getElementById('yearB').textContent = movieB.year;
+            document.getElementById('ratingB').textContent = movieB.rating.toFixed(1);
+            document.getElementById('overviewB').textContent = movieB.overview || 'No overview available.';
+            document.getElementById('posterB').src = movieB.poster_url || 'https://via.placeholder.com/500x750?text=No+Poster';
+
+            const genresB = document.getElementById('genresB');
+            genresB.innerHTML = '';
+            movieB.genres.forEach(genre => {
+                const tag = document.createElement('span');
+                tag.className = 'genre-tag';
+                tag.textContent = genre;
+                genresB.appendChild(tag);
+            });
+        }
+
+        async function selectMovie(choice) {
+            try {
+                const response = await fetch('/choice/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        choice: choice,
+                        movie_a_id: currentMovieA.id,
+                        movie_b_id: currentMovieB.id,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (data.completed) {
+                    showRecommendations(data.recommendations);
+                } else {
+                    currentMovieA = data.movie_a;
+                    currentMovieB = data.movie_b;
+                    displayMovies(data.movie_a, data.movie_b, data.round_number + 1);
+                }
+            } catch (error) {
+                console.error('Error submitting choice:', error);
+                alert('Failed to submit choice. Please try again.');
+            }
+        }
+
+        function showRecommendations(recommendations) {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('recommendationsScreen').style.display = 'block';
+
+            const list = document.getElementById('recommendationsList');
+            list.innerHTML = '';
+
+            recommendations.forEach((movie, index) => {
+                const card = document.createElement('div');
+                card.className = 'recommendation-card';
+                card.innerHTML = `
+                    <img class="recommendation-poster" src="${movie.poster_url || 'https://via.placeholder.com/200x300?text=No+Poster'}" alt="${movie.title}">
+                    <div class="recommendation-info">
+                        <div class="recommendation-title">#${index + 1} ${movie.title}</div>
+                        <div class="recommendation-meta">
+                            ${movie.year} • ★ ${movie.rating.toFixed(1)} • ${movie.genres.join(', ')}
+                        </div>
+                        <div class="recommendation-overview">${movie.overview || 'No overview available.'}</div>
+                        <div class="cast-info">
+                            ${movie.director ? `<strong>Director:</strong> ${movie.director}<br>` : ''}
+                            ${movie.cast && movie.cast.length > 0 ? `<strong>Cast:</strong> ${movie.cast.join(', ')}` : ''}
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
